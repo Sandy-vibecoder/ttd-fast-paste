@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "TTD Fast-Paste Helper",
+  "version": "2.1.0",
+  "description": "Personal helper: reads your own Excel sheet and has the right value ready to paste in each TTD booking box. Nothing leaves this computer.",
+  "minimum_chrome_version": "110",
+  "permissions": ["storage", "clipboardWrite"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "TTD Fast-Paste: load Excel sheet", "default_icon": { "16": "icon16.png", "48": "icon48.png" } },
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" },
+  "content_scripts": [
+    { "matches": ["https://ttdevasthanams.ap.gov.in/*"], "js": ["rules.js", "content.js"], "run_at": "document_idle" }
+  ]
+}

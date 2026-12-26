@@ -1,0 +1,6 @@
+# never commit real traveller data
+*.xlsx
+*.xls
+*.csv
+!extension/template.xlsx
+*.zip
