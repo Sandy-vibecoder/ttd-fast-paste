@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>TTD Fast-Paste for phones</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#663399">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon48.png"><link rel="apple-touch-icon" href="icon128.png">
+<style>
+*{box-sizing:border-box} body{font:17px/1.5 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:20px 16px 60px;color:#222;background:#faf8fc}
+h1{color:#639;font-size:25px;margin:0} h2{font-size:20px;margin:36px 0 8px} p{margin:8px 0}
+#drop{display:block;border:2px dashed #639;border-radius:12px;background:#fff;padding:18px;cursor:pointer} #drop.over{background:#efe6f8} input[type=file]{display:block;margin-top:10px;width:100%;font:inherit;font-size:15px}
+button,a.btn{font:inherit;border:1px solid #639;color:#639;background:#fff;border-radius:10px;min-height:48px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;margin:4px 6px 4px 0} .main{background:#639!important;color:#fff!important;font-weight:600}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffb400;outline-offset:1px}
+#out{overflow-x:auto} #out h2{display:none} table{border-collapse:collapse;width:100%;background:#fff} td,th{border:1px solid #ddd;padding:7px 9px;text-align:left;vertical-align:top;font-size:15px}
+.bad{color:#a11}.warn{color:#8a5a00}.ok{color:#1d7a38} #msg{margin:12px 0;font-weight:600}
+fieldset{border:1px solid #ddd;border-radius:12px;background:#fff;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:14px;margin:18px 0 0;min-width:0} legend{font-weight:600} fieldset label{font-size:15px} fieldset input{display:block;width:100%;font:inherit;min-height:44px;padding:8px;border:1px solid #999;border-radius:8px} #gmsg{grid-column:1/-1}
+details{background:#fff;border:1px solid #ddd;border-radius:12px;padding:12px 14px;margin:8px 0} summary{font-weight:600;cursor:pointer;min-height:28px} ol{padding-left:24px;margin:8px 0} li{margin:6px 0} textarea{width:100%;height:90px;font:13px monospace} code{background:#eee;padding:1px 6px;border-radius:5px} .small{font-size:15px;color:#555}
+#sent,#sendbar{position:sticky;top:0;background:#1d7a38;color:#fff;padding:14px;border-radius:12px;margin-bottom:16px;z-index:2} #sendbar{background:#efe6f8;color:#222}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="sent" hidden>List sent. Go back to the TTD tab.</div>
+<div id="sendbar" hidden>TTD's page is waiting for your list. Load your sheet below, then: <button id="send" class="main">Send to TTD page</button> <span id="sendmsg" role="status"></span></div>
+<h1>TTD Fast-Paste for phones</h1><p>The same helper as on your laptop. Your sheet is read on this phone and never uploaded.</p>
+
+<h2>1. Load your sheet</h2>
+<label id="drop">Excel (.xlsx) or CSV file<input type="file" id="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"></label>
+<div id="msg" role="status"></div><div id="out"></div>
+<form id="gen"><fieldset><legend>Contact details for the booking</legend>
+<label>Email<input name="email" type="email"></label><label>City<input name="city"></label><label>State<input name="state"></label><label>Country<input name="country"></label><label>Pincode<input name="pincode" inputmode="numeric" maxlength="6"></label><label>Gothram (sevas only)<input name="gothram"></label>
+<div id="gmsg" role="status"></div><div><button>Save contact details</button></div></fieldset></form>
+<p><a class="btn" href="practice.html">Try the practice form</a><a class="btn" href="template.xlsx" download="TTD-Pilgrims-Template.xlsx">Blank template</a></p>
+
+<h2>2. Save the helper bookmark (once)</h2>
+<p>This bookmark opens the helper on TTD's page.</p>
+<button id="copy" class="main">Copy bookmark code</button> <span id="copied" role="status"></span>
+<textarea id="code" readonly hidden aria-label="Bookmark code"></textarea>
+<details id="android"><summary>Android, in Chrome</summary><ol><li>Tap <b>⋮</b>, then the <b>☆</b> star. This page is now bookmarked.</li><li>Tap <b>⋮</b>, <b>Bookmarks</b>, find this page, tap its <b>⋮</b> and choose <b>Edit</b>.</li><li>Change the name to <code>zzttd</code>. Clear the <b>URL</b>, paste the code there and go back to save.</li></ol></details>
+<details id="ios"><summary>iPhone, in Safari</summary><ol><li>Tap <b>Share</b>, then <b>Add Bookmark</b>, name it <code>zzttd</code> and save.</li><li>Open <b>Bookmarks</b>, touch and hold <b>zzttd</b> and choose <b>Edit</b>.</li><li>Clear the address, paste the code there and tap <b>Done</b>.</li></ol></details>
+
+<h2>3. On booking day</h2>
+<ol><li>Open TTD's site, sign in and go to the pilgrim details page.</li><li><b>Android:</b> tap the address bar, type <code>zzttd</code> and tap the bookmark with the star. <b>iPhone:</b> open Bookmarks and tap <b>zzttd</b>.</li><li>Tap <b>Load my list</b>, tick who is travelling and tap <b>Done</b>.</li><li>In each box tap <b>Paste</b>: it shows above the keyboard, or touch and hold the box. For Gender and Photo ID, tap twice in the same spot.</li></ol>
+<p><a class="btn" href="https://ttdevasthanams.ap.gov.in/home/dashboard" target="_blank" rel="noopener">Open TTD's site</a></p>
+<p class="small">If TTD's page reloads, tap the bookmark again.</p>
+
+<h2>Privacy</h2><p class="small">Your list stays in this browser, unencrypted, until you delete it. Copied values can stay in your keyboard's clipboard history. This is not an official TTD app.</p>
+<button id="clear">Delete saved details</button>
+<script src="app-bundle.js"></script></body></html>
