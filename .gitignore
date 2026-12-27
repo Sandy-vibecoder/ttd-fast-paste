@@ -4,3 +4,5 @@
 *.csv
 !extension/template.xlsx
 *.zip
+
+dist/

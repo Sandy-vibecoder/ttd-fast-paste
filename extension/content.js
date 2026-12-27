@@ -3,7 +3,9 @@
 (() => {
   if (window.__ttdHelper || document.querySelector('[data-ttd-helper]')) return; // never two bars on one page
   window.__ttdHelper = true;
-  const practice = location.protocol === 'chrome-extension:';
+  const web = !!chrome.ttdWeb; // the phone version, see web/
+  const touch = matchMedia('(pointer: coarse)').matches; // phone or tablet: no Ctrl+V, so you tap Paste
+  const practice = location.protocol === 'chrome-extension:' || !!chrome.ttdPractice;
   const SAMPLE = {
     people: [
       { name: 'Sample One', age: '45', gender: 'Male', idType: 'Aadhaar Card', idNumber: '999999990019' },
@@ -62,6 +64,7 @@
     try { document.execCommand('copy'); } catch {}
     window.removeEventListener('copy', h, true);
     if (ok) copied = text;
+    else if (web && navigator.clipboard) navigator.clipboard.writeText(text).then(() => { copied = text; if (note === 'retry') { note = ''; render(); } }, () => {});
     return ok;
   }
   function wipe() { if (copied !== null && copy(' ')) copied = null; }
@@ -117,6 +120,8 @@
     if (f.el.value) f.el.select(); // so a second Ctrl+V replaces instead of doubling
     if (copy(f.want)) { note = ''; render(); }
   }, true);
+  // on a phone, tapping the box you are already in gets its value ready again
+  if (touch) window.addEventListener('click', e => { if (!dead && e.target === current && e.target !== armed) focusField(e.target); }, true);
   window.addEventListener('click', () => { if (armed) { setTimeout(tick, 0); setTimeout(tick, 40); } }, true); // notice a picked option right away
   window.addEventListener('input', e => {
     const el = e.target; if (dead || !MAP[el.name]) return;
@@ -168,21 +173,31 @@
     .person{display:flex;align-items:center;gap:4px;border-radius:8px;background:#fff;cursor:grab;user-select:none} .person label{flex:1;min-width:0} .person.drag{background:#efe6f8;box-shadow:0 2px 10px #0003;cursor:grabbing}
     .grip{color:#999;padding:6px 4px 6px 0;touch-action:none;flex:none} .mv{background:#eee;color:#444;width:26px;height:26px;padding:0;font-size:10px;flex:none} .mv:hover:not(:disabled){background:#ddd} .mv:disabled{opacity:.3;cursor:default}
     .no{min-width:22px;height:22px;border-radius:11px;background:#639;color:#fff;font-size:12.5px;display:grid;place-items:center} .no:empty{visibility:hidden} .no{flex:none} input{flex:none;margin:0} .nm{min-width:0;overflow-wrap:anywhere;line-height:1.3}
-    #ok{flex:1;background:#639;color:#fff;font-weight:600;padding:9px} #ok:disabled{opacity:.4;cursor:default} #none,#load{background:#eee;color:#222;padding:9px 12px}
+    #ok{flex:1;background:#639;color:#fff;font-weight:600;padding:9px} #ok:disabled{opacity:.4;cursor:default} #none,#load{background:#eee;color:#222;padding:9px 12px} #load.main{flex:1;background:#639;color:#fff;font-weight:600}
     #bar{position:fixed;left:12px;bottom:12px;width:250px;background:#fff;color:#222;border:1px solid #cbbfdc;border-radius:10px;box-shadow:0 3px 14px #0003;font-size:12.5px;padding:5px 5px 8px 10px}
     #row{display:flex;align-items:center;gap:2px} #stats{flex:1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #track{height:4px;background:#e6def0;border-radius:2px;margin:3px 5px 5px 0} #fill{height:4px;width:0;background:#639;border-radius:2px;transition:width .15s} .done #fill{background:#1d7a38}
     #now{line-height:1.4;padding-right:5px} .warn #now{color:#8a5a00} .done #now{color:#1d7a38} #wrong{color:#a11}
     #dot{position:fixed;left:12px;bottom:12px;width:30px;height:30px;border-radius:15px;background:#639;color:#fff;font-weight:700;font-size:13px;padding:0;box-shadow:0 2px 8px #0005}
     kbd{background:#333;color:#fff;border-radius:4px;padding:0 5px;font-size:12px} .dim{color:#666;font-size:12.5px}
+    .touch#bar{left:8px;right:8px;width:auto;font-size:15px;padding:6px 6px 9px 12px} .touch .x{width:40px;height:40px;font-size:18px} .touch#dot{width:44px;height:44px;border-radius:22px;font-size:17px}
+    .touch #track{margin-top:0} .touch #line{display:flex;align-items:center;gap:8px} .touch #now{flex:1;min-width:0;overflow-wrap:anywhere} #next{display:none} .touch #next{display:block;background:#639;color:#fff;font-weight:600;font-size:15px;min-height:42px;padding:0 16px;flex:none} .touch #next.hide{display:none!important}
+    .touch#ask{font-size:16px} .touch .mv{width:38px;height:38px;font-size:13px} .touch .grip{padding:10px 8px 10px 0;font-size:18px} .touch input{width:20px;height:20px} .touch footer button{min-height:44px}
     #tip{position:fixed;background:#1d7a38;color:#fff;font-size:11.5px;line-height:16px;padding:1px 6px;border-radius:5px;pointer-events:none;white-space:nowrap}
   </style>
   <div id="ask" class="hide" role="dialog" aria-label="Who is travelling?"><header><span>Who is travelling?</span><button id="askx" class="x" aria-label="Close" title="Close">✕</button></header>
     <div id="list"></div><footer><button id="ok">Done</button><button id="none">Clear</button><button id="load">Sheet</button></footer></div>
   <div id="bar" class="hide"><div id="row"><span id="stats"></span><button id="who" class="x" aria-label="Change travellers" title="Change travellers">✎</button><button id="hide" class="x" aria-label="Hide" title="Hide">✕</button></div>
-    <div id="track"><div id="fill"></div></div><div id="now" role="status"></div><div id="wrong"></div></div>
+    <div id="track"><div id="fill"></div></div><div id="line"><div id="now" role="status"></div><button id="next">Next</button></div><div id="wrong"></div></div>
   <button id="dot" class="hide" aria-label="Show TTD helper" title="Show TTD helper">T</button><div id="tip" class="hide"></div>`;
   const $ = id => root.getElementById(id);
+  if (touch) {
+    for (const id of ['ask', 'bar', 'dot']) $(id).classList.add('touch');
+    // sit just above the on-screen keyboard
+    const vv = window.visualViewport, place = () => { const gap = Math.max(0, innerHeight - vv.height - vv.offsetTop); $('bar').style.bottom = $('dot').style.bottom = 8 + gap + 'px'; };
+    vv.addEventListener('resize', place); vv.addEventListener('scroll', place); place();
+  }
+  const KEYS = touch ? 'tap the value above the keyboard' : '<kbd>Ctrl</kbd> + <kbd>V</kbd>';
   const set = (el, html) => { if (el.__h !== html) { el.__h = html; el.innerHTML = html; } };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const formRows = fs => new Set(fs.filter(f => f.key === 'idNumber' && !f.inPopup).map(f => f.who)).size;
@@ -193,8 +208,9 @@
     set($('list'), (sample ? '<div class="dim">Made-up sample people, for practice.</div>' : '') + (need ? `<div class="dim">This booking is for ${need}. The first ${need} ticked are used.</div>` : '') + (people.length ? order.map((i, at) => {
       const p = people[i], n = chosen.indexOf(i), bad = p.errors.length;
       return `<div class="person${drag?.i === i && drag.on ? ' drag' : ''}" data-p="${i}"><span class="grip" title="Drag to move">⠿</span><label class="${bad ? 'bad' : ''}" title="${esc(p.errors.join('; '))}"><input type="checkbox" data-i="${i}" ${n >= 0 ? 'checked' : ''} ${bad ? 'disabled' : ''}><span class="no">${n >= 0 ? n + 1 : ''}</span><span class="nm">${esc(p.name || '(no name)')}, ${esc(p.age)}${bad ? ' (fix in sheet)' : ''}</span></label><button class="mv" data-mv="-1" ${at ? '' : 'disabled'} aria-label="Move ${esc(p.name)} up" title="Move up">▲</button><button class="mv" data-mv="1" ${at < order.length - 1 ? '' : 'disabled'} aria-label="Move ${esc(p.name)} down" title="Move down">▼</button></div>`;
-    }).join('') : '<p>No sheet loaded yet. Press <b>Sheet</b> to load your Excel file.</p>'));
-    $('ok').disabled = !chosen.length;
+    }).join('') : (web ? '<p>Tap <b>Load my list</b>. It comes from the TTD Fast-Paste app on this phone.</p>' : '<p>No sheet loaded yet. Press <b>Sheet</b> to load your Excel file.</p>')));
+    $('ok').disabled = !chosen.length; $('ok').classList.toggle('hide', web && !people.length);
+    if (web) { $('load').textContent = people.length ? 'My list' : 'Load my list'; $('load').classList.toggle('main', !people.length); }
     $('ok').textContent = chosen.length ? `Done (${chosen.length})` : 'Done';
     $('none').classList.toggle('hide', !people.length);
   }
@@ -204,11 +220,11 @@
     startedOn = null; current = null; tick();
   }
 
-  const action = f => ({ paste: '<kbd>Ctrl</kbd> + <kbd>V</kbd>', type: `<kbd>Ctrl</kbd> + <kbd>V</kbd> &nbsp;(or type ${esc(f.want)})`, pick: `Click here twice: <b>${esc(f.want)}</b>`, calendar: `<kbd>Ctrl</kbd> + <kbd>V</kbd>, or choose <b>${esc(f.want)}</b>` }[f.how]);
+  const action = f => ({ paste: KEYS, type: `${KEYS} &nbsp;(or type ${esc(f.want)})`, pick: `${touch ? 'Tap' : 'Click'} here twice: <b>${esc(f.want)}</b>`, calendar: `${KEYS}, or choose <b>${esc(f.want)}</b>` }[f.how]);
   function renderTip(fs) { // small tag on the box you are in
     const f = !asking && fs.find(x => x.el === current && x.want && !same(x)), tip = $('tip');
     tip.classList.toggle('hide', !f); if (!f) return;
-    set(tip, f.pick ? `${note === 'pick' ? 'Needs a click' : '2 clicks'}: <b>${esc(f.want)}</b>` : 'Ctrl + V');
+    set(tip, f.pick ? `${note === 'pick' ? 'Needs a click' : touch ? '2 taps' : '2 clicks'}: <b>${esc(f.want)}</b>` : touch ? 'Tap to paste' : 'Ctrl + V');
     const r = f.el.getBoundingClientRect();
     // top right corner of this same box, so it never covers another row
     tip.style.left = Math.max(r.left, r.right - tip.offsetWidth) + 'px';
@@ -222,12 +238,12 @@
     if (!todo(fs).length) {
       const blank = fs.filter(x => !x.el.value && !x.want);
       if (blank.length) return ['warn', 'Not in your sheet, fill in yourself: ' + blank.map(x => esc(label(x))).join(', ')];
-      return ['done', `All filled and matching: ${chosen.slice(0, rows).map(c => esc(people[c].name)).join(', ')}. Check, then press <kbd>Enter</kbd>.`];
+      return ['done', `All filled and matching: ${chosen.slice(0, rows).map(c => esc(people[c].name)).join(', ')}. Check, then ${touch ? 'tap <b>Continue</b>' : 'press <kbd>Enter</kbd>'}.`];
     }
     if (fs[0].popup && !todo(fs.filter(x => x.inPopup)).length) return ['', `Check that the visa date is <b>${esc(people[chosen[passportFor]]?.visaValidityDate)}</b>, then press <b>Submit</b>.`];
     const f = fs.find(x => x.el === current);
-    if (!f || !f.want || same(f)) return ['', 'Click any empty box, in any order.'];
-    return ['', `${esc(label(f))}: ${action(f).replace('Click here twice', 'click the box twice')}${note === 'retry' ? ' Clipboard was busy: press Ctrl+V again.' : note === 'pick' ? ' (this one needs a click)' : ''}`];
+    if (!f || !f.want || same(f)) return ['', `${touch ? 'Tap' : 'Click'} any empty box, in any order.`];
+    return ['', `${esc(label(f))}: ${action(f).replace(/(Click|Tap) here twice/, (_, w) => w.toLowerCase() + ' the box twice')}${note === 'retry' ? touch ? ' Not copied yet: tap Copy.' : ' Clipboard was busy: press Ctrl+V again.' : note === 'pick' ? ' (this one needs a click)' : ''}`];
   }
   function render() {
     const fs = fields(), rows = formRows(fs), bar = $('bar');
@@ -238,11 +254,12 @@
     if (ok && !began) began = Date.now();
     const [style, text] = message(fs, rows, wrong);
     if (style === 'done') ended ||= Date.now(); else ended = 0;
-    bar.className = [style, asking || hidden ? 'hide' : ''].join(' ');
+    bar.className = [style, touch ? 'touch' : '', asking || hidden ? 'hide' : ''].join(' ');
     const used = rows ? Math.min(rows, chosen.length) : chosen.length;
     set($('stats'), `${used} traveller${used === 1 ? '' : 's'}` + (known.length ? ` · ${ok}/${known.length} filled` + (began ? ` · ${Math.round(((ended || Date.now()) - began) / 1000)}s` : '') : ''));
     $('fill').style.width = known.length ? `${100 * ok / known.length}%` : '0';
     set($('now'), text);
+    $('next').textContent = note === 'retry' ? 'Copy' : 'Next'; $('next').classList.toggle('hide', !todo(fs).length);
     set($('wrong'), wrong.length ? 'Does not match your sheet: ' + wrong.map(f => esc(label(f))).join(', ') : '');
   }
   function choose(ticked) { // numbers follow the list from top to bottom
@@ -288,6 +305,8 @@
   $('ok').addEventListener('click', closeAsk);
   $('askx').addEventListener('click', closeAsk);
   $('ask').addEventListener('keydown', e => { if (e.key === 'Escape') closeAsk(); });
+  $('next').addEventListener('pointerdown', e => e.preventDefault()); $('next').addEventListener('mousedown', e => e.preventDefault()); // keep the keyboard open
+  $('next').addEventListener('click', () => { const f = note === 'retry' && fields().find(x => x.el === current); if (f) focusField(f.el); else goNext(current); });
   $('who').addEventListener('click', openAsk);
   $('hide').addEventListener('click', () => { hidden = true; render(); });
   $('dot').addEventListener('click', () => { hidden = false; render(); });
@@ -306,5 +325,5 @@
   chrome.storage.onChanged.addListener(c => { if (c.people || c.general) load(); });
   document.documentElement.append(host);
   const loop = setInterval(tick, 150);
-  load().then(() => { let asked = false; try { asked = !practice && !!sessionStorage.getItem('ttdHelperAsked'); } catch {} if (!asked) openAsk(); });
+  load().then(() => { let asked = false; try { asked = !practice && !!sessionStorage.getItem('ttdHelperAsked'); } catch {} if (!asked || (web && !people.length)) openAsk(); });
 })();

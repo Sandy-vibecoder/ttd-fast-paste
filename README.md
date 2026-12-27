@@ -38,6 +38,19 @@ To update, replace the files in the same folder, click the reload arrow on the e
 | Gender, Photo ID Proof | Click twice in the same spot |
 | When everything matches | Check it, then press <kbd>Enter</kbd> to continue |
 
+## Phones
+
+Open **https://sandy-vibecoder.github.io/ttd-fast-paste/** in Chrome on the phone and follow the steps there.
+
+`web/` holds a phone version that runs the same `content.js`. `node web/build.mjs` builds it into `dist/web`, which needs an HTTPS host.
+
+- The web app reads the sheet and keeps it in the phone's browser.
+- A bookmark, saved once, opens the helper on TTD's page. It is locked to one exact copy of the script by its fingerprint, so it must be copied again after an update.
+- The list goes from the app straight to TTD's page inside the browser, and is held there in memory only.
+- You tap the value above the keyboard instead of pressing <kbd>Ctrl</kbd> + <kbd>V</kbd>.
+
+Tested in Chrome on Android 16: the full practice form, and opening on TTD's live homepage. Not tested on an iPhone or on the signed-in pilgrim page.
+
 ## Sheet columns
 
 `Name`, `Age` or `Date of Birth`, `Gender`, `Photo ID Proof`, `Photo ID Number`. Passport holders also need `Passport Country`, `Visa/OCI Number`, `Visa Type` and `Visa Valid Until`. Prefer `.xlsx`: Excel can shorten long ID numbers when saving a CSV.
@@ -51,7 +64,7 @@ To update, replace the files in the same folder, click the reload arrow on the e
 
 ## Status
 
-Tested in Chrome and Edge 159 on a local copy of the form. Version 2.1.0 has not been fully checked on the live site. If the site changes its field names, update `MAP` in `extension/content.js`.
+Tested in Chrome and Edge 159 on a local copy of the form. Version 2.2.0 has not been fully checked on the live site. If the site changes its field names, update `MAP` in `extension/content.js`.
 
 ## Files
 
